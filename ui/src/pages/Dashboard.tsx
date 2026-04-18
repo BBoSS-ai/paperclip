@@ -23,6 +23,14 @@ import { Bot, CircleDot, DollarSign, ShieldCheck, LayoutDashboard, PauseCircle }
 import { ActiveAgentsPanel } from "../components/ActiveAgentsPanel";
 import { ChartCard, RunActivityChart, PriorityChart, IssueStatusChart, SuccessRateChart } from "../components/ActivityCharts";
 import { PageSkeleton } from "../components/PageSkeleton";
+import {
+  BrainsHQHealthCard,
+  ResourceStatusCard,
+  AgentFleetCard,
+  EventBusCard,
+  ThinkPreviewCard,
+  LiveEventFeed,
+} from "../components/BeBossOpsPanel";
 import type { Agent, Issue } from "@paperclipai/shared";
 import { PluginSlotOutlet } from "@/plugins/slots";
 
@@ -168,7 +176,7 @@ export function Dashboard() {
       return (
         <EmptyState
           icon={LayoutDashboard}
-          message="Welcome to Paperclip. Set up your first company and agent to get started."
+          message="Welcome to BeBoss Operations. Set up your first company and agent to get started."
           action="Get Started"
           onAction={openOnboarding}
         />
@@ -296,6 +304,24 @@ export function Dashboard() {
             <ChartCard title="Success Rate" subtitle="Last 14 days">
               <SuccessRateChart runs={runs ?? []} />
             </ChartCard>
+          </div>
+
+          {/* BeBoss Operations Centre */}
+          <div>
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+              Operations Centre
+            </h3>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <BrainsHQHealthCard />
+              <ResourceStatusCard />
+              <AgentFleetCard />
+              <EventBusCard />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <ThinkPreviewCard />
+            <LiveEventFeed />
           </div>
 
           <PluginSlotOutlet

@@ -129,14 +129,52 @@ const adapterLabels: Record<string, string> = {
 };
 
 const statusDotColor: Record<string, string> = {
-  running: "#22d3ee",
-  active: "#4ade80",
-  paused: "#facc15",
-  idle: "#facc15",
-  error: "#f87171",
+  running: "#30D158",   // BeBoss success green
+  active: "#30D158",    // BeBoss success green
+  paused: "#FF9F0A",    // BeBoss warning amber
+  idle: "#FF9F0A",      // BeBoss warning amber
+  error: "#FF3B30",     // BeBoss error red
   terminated: "#a3a3a3",
 };
 const defaultDotColor = "#a3a3a3";
+
+/** Map agent status to health tier for the health badge */
+function healthTier(status: string): "healthy" | "warning" | "dead" {
+  switch (status) {
+    case "running":
+    case "active":
+      return "healthy";
+    case "paused":
+    case "idle":
+      return "warning";
+    case "error":
+    case "terminated":
+      return "dead";
+    default:
+      return "warning";
+  }
+}
+
+const healthBadgeConfig: Record<string, { label: string; bg: string; text: string; border: string }> = {
+  healthy: {
+    label: "Healthy",
+    bg: "rgba(48, 209, 88, 0.12)",
+    text: "#30D158",
+    border: "rgba(48, 209, 88, 0.25)",
+  },
+  warning: {
+    label: "Warning",
+    bg: "rgba(255, 159, 10, 0.12)",
+    text: "#FF9F0A",
+    border: "rgba(255, 159, 10, 0.25)",
+  },
+  dead: {
+    label: "Dead",
+    bg: "rgba(255, 59, 48, 0.12)",
+    text: "#FF3B30",
+    border: "rgba(255, 59, 48, 0.25)",
+  },
+};
 
 // ── Main component ──────────────────────────────────────────────────────
 
@@ -405,31 +443,50 @@ export function OrgChart() {
               }}
               onClick={() => navigate(agent ? agentUrl(agent) : `/agents/${node.id}`)}
             >
-              <div className="flex items-center px-4 py-3 gap-3">
-                {/* Agent icon + status dot */}
-                <div className="relative shrink-0">
-                  <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center">
-                    <AgentIcon icon={agent?.icon} className="h-4.5 w-4.5 text-foreground/70" />
+              <div className="flex flex-col">
+                <div className="flex items-center px-4 py-3 gap-3">
+                  {/* Agent icon + status dot */}
+                  <div className="relative shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center">
+                      <AgentIcon icon={agent?.icon} className="h-4.5 w-4.5 text-foreground/70" />
+                    </div>
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card"
+                      style={{ backgroundColor: dotColor }}
+                    />
                   </div>
-                  <span
-                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card"
-                    style={{ backgroundColor: dotColor }}
-                  />
-                </div>
-                {/* Name + role + adapter type */}
-                <div className="flex flex-col items-start min-w-0 flex-1">
-                  <span className="text-sm font-semibold text-foreground leading-tight">
-                    {node.name}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground leading-tight mt-0.5">
-                    {agent?.title ?? roleLabel(node.role)}
-                  </span>
-                  {agent && (
-                    <span className="text-[10px] text-muted-foreground/60 font-mono leading-tight mt-1">
-                      {adapterLabels[agent.adapterType] ?? agent.adapterType}
+                  {/* Name + role + adapter type */}
+                  <div className="flex flex-col items-start min-w-0 flex-1">
+                    <span className="text-sm font-semibold text-foreground leading-tight">
+                      {node.name}
                     </span>
-                  )}
+                    <span className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                      {agent?.title ?? roleLabel(node.role)}
+                    </span>
+                    {agent && (
+                      <span className="text-[10px] text-muted-foreground/60 font-mono leading-tight mt-1">
+                        {adapterLabels[agent.adapterType] ?? agent.adapterType}
+                      </span>
+                    )}
+                  </div>
                 </div>
+                {/* Health indicator badge */}
+                {(() => {
+                  const tier = healthTier(node.status);
+                  const badge = healthBadgeConfig[tier];
+                  return (
+                    <div
+                      className="mx-3 mb-2 px-2 py-0.5 rounded text-center text-[10px] font-medium"
+                      style={{
+                        backgroundColor: badge.bg,
+                        color: badge.text,
+                        border: `1px solid ${badge.border}`,
+                      }}
+                    >
+                      {badge.label}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           );

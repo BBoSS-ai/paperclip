@@ -1,6 +1,7 @@
 import type { Request, RequestHandler } from "express";
 import type { IncomingHttpHeaders } from "node:http";
 import { betterAuth } from "better-auth";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { toNodeHandler } from "better-auth/node";
 import type { Db } from "@paperclipai/db";
@@ -91,6 +92,20 @@ export function createBetterAuthInstance(db: Db, config: Config, trustedOrigins?
       requireEmailVerification: false,
       disableSignUp: config.authDisableSignUp,
     },
+    plugins: [
+      // Authentik OIDC SSO — added 2026-04-06
+      ...(process.env.AUTHENTIK_CLIENT_ID && process.env.AUTHENTIK_CLIENT_SECRET ? [
+        genericOAuth({
+          config: [{
+            providerId: "authentik",
+            discoveryUrl: (process.env.AUTHENTIK_ISSUER ?? "https://auth.bboss.ai/application/o/paperclip/") + ".well-known/openid-configuration",
+            clientId: process.env.AUTHENTIK_CLIENT_ID,
+            clientSecret: process.env.AUTHENTIK_CLIENT_SECRET,
+            scopes: ["openid", "email", "profile"],
+          }],
+        }),
+      ] : []),
+    ],
     ...(isHttpOnly ? { advanced: { useSecureCookies: false } } : {}),
   };
 

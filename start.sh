@@ -10,6 +10,12 @@ export PAPERCLIP_MIGRATION_PROMPT=never
 export PAPERCLIP_DEPLOYMENT_MODE=authenticated
 export PAPERCLIP_DEPLOYMENT_EXPOSURE=private
 export PAPERCLIP_PUBLIC_URL="https://paperclip.bboss.ai"
+export PAPERCLIP_BRANDING_NAME="BeBoss AI"
+export PAPERCLIP_BRANDING_COLOR="#0071E3"
+export PAPERCLIP_BRANDING_TEXT_COLOR="#FFFFFF"
+export PAPERCLIP_IN_WORKTREE=true
+export PAPERCLIP_WORKTREE_NAME="BeBoss AI"
+export PAPERCLIP_WORKTREE_COLOR="#0071E3"
 
 cd /opt/welovehq/paperclip
 exec /opt/welovehq/paperclip/server/node_modules/.bin/tsx server/src/index.ts

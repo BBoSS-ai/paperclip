@@ -55,6 +55,23 @@ export function AuthPage() {
     },
   });
 
+  const ssoMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/auth/sign-in/oauth2", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ providerId: "authentik", callbackURL: nextPath }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data as { error?: string } | null)?.error ?? "SSO failed");
+      if (data?.url) window.location.href = data.url;
+    },
+    onError: (err) => {
+      setError(err instanceof Error ? err.message : "SSO login failed");
+    },
+  });
+
   const canSubmit =
     email.trim().length > 0 &&
     password.trim().length > 0 &&
@@ -75,11 +92,11 @@ export function AuthPage() {
         <div className="w-full max-w-md mx-auto my-auto px-8 py-12">
           <div className="flex items-center gap-2 mb-8">
             <Sparkles className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">Paperclip</span>
+            <span className="text-sm font-medium">BeBoss Operations</span>
           </div>
 
           <h1 className="text-xl font-semibold">
-            {mode === "sign_in" ? "Sign in to Paperclip" : "Create your Paperclip account"}
+            {mode === "sign_in" ? "Sign in to BeBoss Operations" : "Create your BeBoss Operations account"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "sign_in"
@@ -168,6 +185,26 @@ export function AuthPage() {
               {mode === "sign_in" ? "Create one" : "Sign in"}
             </button>
           </div>
+
+          <div className="mt-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs text-muted-foreground">
+                <span className="bg-background px-2">or</span>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-4 w-full"
+              disabled={ssoMutation.isPending}
+              onClick={() => ssoMutation.mutate()}
+            >
+              {ssoMutation.isPending ? "Redirecting…" : "Continue with BeBoss (SSO)"}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -178,3 +215,4 @@ export function AuthPage() {
     </div>
   );
 }
+

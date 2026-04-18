@@ -31,6 +31,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { Identity } from "../components/Identity";
 import { PluginSlotMount, PluginSlotOutlet, usePluginSlots } from "@/plugins/slots";
 import { PluginLauncherOutlet } from "@/plugins/launchers";
+import { BrainsHQContext } from "../components/BrainsHQContext";
 import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -912,6 +913,9 @@ export function IssueDetail() {
         itemClassName="rounded-lg border border-border p-3"
         missingBehavior="placeholder"
       />
+
+      {/* BrainsHQ knowledge context for this task */}
+      <BrainsHQContext taskTitle={issue.title} taskId={issue.id} />
 
       <IssueDocumentsSection
         issue={issue}
